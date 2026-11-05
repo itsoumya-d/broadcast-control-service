@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS channels (
+  id SERIAL PRIMARY KEY,
+  code TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS graphics (
+  id SERIAL PRIMARY KEY,
+  code TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  payload TEXT NOT NULL DEFAULT '{}'
+);
+CREATE TABLE IF NOT EXISTS rundown (
+  id SERIAL PRIMARY KEY,
+  channel_id INTEGER NOT NULL REFERENCES channels(id),
+  graphic_id INTEGER NOT NULL REFERENCES graphics(id),
+  position INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'queued',
+  updated_at TEXT NOT NULL,
+  UNIQUE (channel_id, position)
+);
+CREATE TABLE IF NOT EXISTS activities (
+  id SERIAL PRIMARY KEY,
+  rundown_id INTEGER NOT NULL REFERENCES rundown(id),
+  action TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
