@@ -37,7 +37,7 @@ export interface ComplianceEvaluation {
 
 export class ComplianceValidationError extends Error {}
 
-const SUPPORTED_PACKS = ["us", "ca"] as const;
+const SUPPORTED_PACKS = ["us", "ca", "ie"] as const;
 
 function resolvePackPath(country: string): string {
   const currentDir = path.dirname(fileURLToPath(import.meta.url));

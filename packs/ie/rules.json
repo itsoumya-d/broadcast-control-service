@@ -1,0 +1,45 @@
+{
+  "country": "ie",
+  "name": "Ireland (Coimisiún na Meán)",
+  "rules": [
+    {
+      "id": "IE-CNAM-2023-ALERT",
+      "title": "National Emergency Broadcasting Protocol",
+      "decides": "Mandatory immediate priority and interruption for major public safety emergencies and Status Red severe weather warnings taking precedence over scheduled rundown programming",
+      "values": {
+        "immediate_preemption": true,
+        "visual_display_types": [
+          "full_screen",
+          "crawl_ticker"
+        ],
+        "audio_interrupt": true,
+        "min_display_seconds": 8
+      },
+      "source_url": "https://www.cnam.ie/broadcasting-codes-and-standards/",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "IE-CNAM-ACCESS-CAPTION",
+      "title": "Coimisiún na Meán Access Rules for Subtitling and Captioning",
+      "decides": "Broadcasters must provide verified subtitling and closed captioning for non-exempt programming to ensure universal accessibility under Section 43 of the Broadcasting Act 2009",
+      "values": {
+        "caption_coverage_percent": 100,
+        "live_latency_max_seconds": 5,
+        "live_accuracy_target_percent": 98
+      },
+      "source_url": "https://www.cnam.ie/access-rules/",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "IE-CNAM-GCCC-COMMERCIAL",
+      "title": "General Commercial Communications Code (GCCC) Advertising Break Limits",
+      "decides": "Maximum commercial advertising break limits and hourly matter caps under Coimisiún na Meán advertising rules",
+      "values": {
+        "max_commercial_minutes_per_hour": 12,
+        "max_commercial_break_seconds": 120
+      },
+      "source_url": "https://www.cnam.ie/commercial-communications-codes/",
+      "checked_on": "2026-11-28"
+    }
+  ]
+}
