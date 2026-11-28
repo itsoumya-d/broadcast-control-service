@@ -36,6 +36,24 @@
       "authority": "Federal Communications Commission (FCC)",
       "regulation": "Children's Television Act Commercial Limits",
       "checked_on": "2026-11-28"
+    },
+    "https://www.cnam.ie/broadcasting-codes-and-standards/": {
+      "country": "ie",
+      "authority": "Coimisiún na Meán (Ireland)",
+      "regulation": "National Emergency Broadcasting Protocol and Broadcasting Codes",
+      "checked_on": "2026-11-28"
+    },
+    "https://www.cnam.ie/access-rules/": {
+      "country": "ie",
+      "authority": "Coimisiún na Meán (Ireland)",
+      "regulation": "Access Rules for Subtitling and Closed Captioning under Section 43 Broadcasting Act 2009",
+      "checked_on": "2026-11-28"
+    },
+    "https://www.cnam.ie/commercial-communications-codes/": {
+      "country": "ie",
+      "authority": "Coimisiún na Meán (Ireland)",
+      "regulation": "General Commercial Communications Code (GCCC) Advertising Rules",
+      "checked_on": "2026-11-28"
     }
   }
 }
