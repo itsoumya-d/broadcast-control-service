@@ -21,5 +21,15 @@ export function buildApp(db: Database, apiKey: string): FastifyInstance {
   app.post("/graphics/:id/payload", async (request, reply) => { try { const id = z.coerce.number().int().positive().parse((request.params as { id: string }).id); const b = payloadSchema.parse(request.body); return await service.updatePayload(id, b.payload, b.actor); } catch (e) { const r = handle(e); return reply.code(r.status).send(r.body); } });
   app.get("/channels/:id/state", async (request, reply) => { try { const id = z.coerce.number().int().positive().parse((request.params as { id: string }).id); return { state: await service.state(id) }; } catch (e) { const r = handle(e); return reply.code(r.status).send(r.body); } });
   app.get("/rundown/:id/activities", async (request, reply) => { try { const id = z.coerce.number().int().positive().parse((request.params as { id: string }).id); return { activities: await service.activities(id) }; } catch (e) { const r = handle(e); return reply.code(r.status).send(r.body); } });
+  app.get("/channels/:id/reliability", async (request, reply) => {
+    try {
+      const id = z.coerce.number().int().positive().parse((request.params as { id: string }).id);
+      const query = z.object({ slo_target: z.coerce.number().min(0.5).max(0.9999).optional() }).parse(request.query);
+      return await service.getChannelReliability(id, query.slo_target);
+    } catch (e) {
+      const r = handle(e);
+      return reply.code(r.status).send(r.body);
+    }
+  });
   return app;
 }
