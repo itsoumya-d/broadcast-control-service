@@ -62,6 +62,39 @@ Response:
 - Telemetry assesses in-memory state and activity logs within the relational store.
 - Cross-region multi-cluster replication delay is not tracked at this layer.
 
+## Regulatory Compliance & Jurisdiction Packs
+
+Broadcast control rundown items can be validated against regulatory broadcast standards before airing. Rules are maintained as verifiable jurisdiction packs locked to official regulator citations.
+
+### Covered Jurisdictions
+
+| Country | Code | Authority | Key Regulations | Rules as of |
+|---------|------|-----------|-----------------|-------------|
+| United States | `us` | FCC | 47 CFR Part 11 (EAS), Part 79 (Captioning), Commercial Limits | 2026-11-28 |
+| Canada | `ca` | CRTC / Justice Canada | CRTC 2014-444 (Alert Ready), CRTC 2012-362 (Captioning), SOR/87-49 (Commercial Limits) | 2026-11-28 |
+
+> **Legal Disclaimer**: Not legal or tax advice - check the official source.
+
+### Inspect Available Packs
+
+```bash
+curl -H "x-api-key: $API_KEY" "http://localhost:3000/compliance/packs"
+curl -H "x-api-key: $API_KEY" "http://localhost:3000/compliance/packs/ca"
+```
+
+### Evaluate Channel Compliance
+
+```bash
+curl -X POST -H "x-api-key: $API_KEY" -H "Content-Type: application/json" \
+  -d '{"kind": "commercial", "duration_seconds": 60, "has_captioning": true}' \
+  "http://localhost:3000/channels/1/compliance/evaluate?country=ca"
+```
+
+### Not covered yet
+
+- Canadian Content (CanCon) quota monitoring over multi-day broadcast schedules (requires full linear broadcast day historical accounting).
+- Real-time audio loudness / CALM Act (ATSC A/85) decibel compliance (requires real-time PCM audio meter telemetry).
+
 ## Run locally
 
 ```bash

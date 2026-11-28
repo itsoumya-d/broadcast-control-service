@@ -1,0 +1,41 @@
+{
+  "updated_at": "2026-11-28",
+  "sources": {
+    "https://crtc.gc.ca/eng/archive/2014/2014-444.htm": {
+      "country": "ca",
+      "authority": "Canadian Radio-television and Telecommunications Commission (CRTC)",
+      "regulation": "Broadcasting Regulatory Policy CRTC 2014-444 - Amendments to the Television Broadcasting Regulations, 1987",
+      "checked_on": "2026-11-28"
+    },
+    "https://crtc.gc.ca/eng/archive/2012/2012-362.htm": {
+      "country": "ca",
+      "authority": "Canadian Radio-television and Telecommunications Commission (CRTC)",
+      "regulation": "Broadcasting Regulatory Policy CRTC 2012-362 - Quality standards for English-language closed captioning",
+      "checked_on": "2026-11-28"
+    },
+    "https://laws-lois.justice.gc.ca/eng/regulations/SOR-87-49/": {
+      "country": "ca",
+      "authority": "Justice Canada / Consolidated Regulations of Canada",
+      "regulation": "Television Broadcasting Regulations, 1987 (SOR/87-49), Section 11 Commercial Content",
+      "checked_on": "2026-11-28"
+    },
+    "https://www.fcc.gov/emergency-alert-system": {
+      "country": "us",
+      "authority": "Federal Communications Commission (FCC)",
+      "regulation": "47 CFR Part 11 - Emergency Alert System",
+      "checked_on": "2026-11-28"
+    },
+    "https://www.fcc.gov/general/closed-captioning-video-programming": {
+      "country": "us",
+      "authority": "Federal Communications Commission (FCC)",
+      "regulation": "47 CFR § 79.1 - Closed captioning of televised video programming",
+      "checked_on": "2026-11-28"
+    },
+    "https://www.fcc.gov/consumers/guides/childrens-educational-television": {
+      "country": "us",
+      "authority": "Federal Communications Commission (FCC)",
+      "regulation": "Children's Television Act Commercial Limits",
+      "checked_on": "2026-11-28"
+    }
+  }
+}
