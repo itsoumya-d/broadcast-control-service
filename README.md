@@ -31,6 +31,36 @@ models those rules.
 - Update graphic payload while on air
 - Channel state and activity trail
 - Health probe and consistent 401/404/422 responses
+- Site reliability metrics, SLO tracking, and error budget calculation per channel
+
+## Site Reliability & Health Probing
+
+Channels provide site reliability metrics evaluating Service Level Objectives (SLO), Service Level Indicators (SLI), error budget consumption, and channel state invariant integrity.
+
+### Inspect Channel Reliability
+
+```bash
+curl -H "x-api-key: $API_KEY" "http://localhost:3000/channels/1/reliability?slo_target=0.999"
+```
+
+Response:
+```json
+{
+  "channel_id": 1,
+  "status": "healthy",
+  "slo_target": 0.999,
+  "sli_achieved": 1,
+  "error_budget_remaining": 1,
+  "active_live_count": 1,
+  "total_activities": 14,
+  "issues": []
+}
+```
+
+### Operational Limits
+
+- Telemetry assesses in-memory state and activity logs within the relational store.
+- Cross-region multi-cluster replication delay is not tracked at this layer.
 
 ## Run locally
 

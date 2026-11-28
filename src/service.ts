@@ -1,4 +1,5 @@
 import { Database } from "./db.js";
+import { assessChannelReliability, ReliabilityReport } from "./reliability.js";
 export class NotFoundError extends Error {}
 export class ValidationError extends Error {}
 export class ConflictError extends Error {}
@@ -65,5 +66,15 @@ export class BroadcastService {
   async activities(rundownId: number) {
     if (!(await this.db.query("SELECT id FROM rundown WHERE id=$1", [rundownId])).length) throw new NotFoundError("rundown item not found");
     return this.db.query("SELECT action, actor, detail, at FROM activities WHERE rundown_id=$1 ORDER BY id", [rundownId]);
+  }
+  async getChannelReliability(channelId: number, sloTarget?: number): Promise<ReliabilityReport> {
+    const channel = await this.db.query<{ id: number }>("SELECT id FROM channels WHERE id=$1", [channelId]);
+    if (!channel.length) throw new NotFoundError("channel not found");
+    const live = await this.db.query<{ id: number }>("SELECT id FROM rundown WHERE channel_id=$1 AND status='live'", [channelId]);
+    const activities = await this.db.query<{ action: string; detail: string }>(
+      "SELECT a.action, a.detail FROM activities a JOIN rundown r ON r.id = a.rundown_id WHERE r.channel_id=$1",
+      [channelId]
+    );
+    return assessChannelReliability(channelId, live.length, activities, sloTarget);
   }
 }
