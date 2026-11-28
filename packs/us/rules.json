@@ -1,0 +1,45 @@
+{
+  "country": "us",
+  "name": "United States (FCC)",
+  "rules": [
+    {
+      "id": "US-FCC-PART11-EAS",
+      "title": "Emergency Alert System (EAS) Priority",
+      "decides": "Mandatory immediate priority and interruption for presidential and state emergency alerts over scheduled programming",
+      "values": {
+        "immediate_preemption": true,
+        "visual_display_types": [
+          "full_screen",
+          "crawl_ticker"
+        ],
+        "audio_interrupt": true,
+        "min_display_seconds": 8
+      },
+      "source_url": "https://www.fcc.gov/emergency-alert-system",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "US-FCC-PART79-CAPTION",
+      "title": "Closed Captioning Video Programming Standards",
+      "decides": "Video programming distributors must provide closed captioning for 100% of non-exempt new programming",
+      "values": {
+        "caption_coverage_percent": 100,
+        "live_latency_max_seconds": 6,
+        "live_accuracy_target_percent": 98
+      },
+      "source_url": "https://www.fcc.gov/general/closed-captioning-video-programming",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "US-FCC-COMMERCIAL-LIMITS",
+      "title": "Children's Television Act Advertising Limits",
+      "decides": "Maximum commercial matter limits per clock hour on broadcast television",
+      "values": {
+        "max_commercial_minutes_per_hour": 12,
+        "max_commercial_break_seconds": 120
+      },
+      "source_url": "https://www.fcc.gov/consumers/guides/childrens-educational-television",
+      "checked_on": "2026-11-28"
+    }
+  ]
+}

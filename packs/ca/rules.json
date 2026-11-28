@@ -1,0 +1,45 @@
+{
+  "country": "ca",
+  "name": "Canada (CRTC)",
+  "rules": [
+    {
+      "id": "CA-CRTC-2014-444-ALERT",
+      "title": "National Public Alerting System (NPAS) / Alert Ready",
+      "decides": "Mandatory immediate broadcast of emergency alert messages for imminent threats to life, taking precedence over scheduled programming",
+      "values": {
+        "immediate_preemption": true,
+        "visual_display_types": [
+          "full_screen",
+          "crawl_ticker"
+        ],
+        "audio_interrupt": true,
+        "min_display_seconds": 8
+      },
+      "source_url": "https://crtc.gc.ca/eng/archive/2014/2014-444.htm",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "CA-CRTC-2012-362-CAPTION",
+      "title": "Closed Captioning Quality Standards for Canadian Broadcasters",
+      "decides": "100% of the broadcast day must be captioned with a maximum latency of 5 seconds for live programming",
+      "values": {
+        "caption_coverage_percent": 100,
+        "live_latency_max_seconds": 5,
+        "live_accuracy_target_percent": 98
+      },
+      "source_url": "https://crtc.gc.ca/eng/archive/2012/2012-362.htm",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "CA-SOR-87-49-COMMERCIAL",
+      "title": "Television Broadcasting Regulations Commercial Limits",
+      "decides": "Maximum allowable commercial content and advertising message limits under Section 11 of SOR/87-49",
+      "values": {
+        "max_commercial_minutes_per_hour": 12,
+        "max_commercial_break_seconds": 120
+      },
+      "source_url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-87-49/",
+      "checked_on": "2026-11-28"
+    }
+  ]
+}

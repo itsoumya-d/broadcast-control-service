@@ -31,5 +31,34 @@ export function buildApp(db: Database, apiKey: string): FastifyInstance {
       return reply.code(r.status).send(r.body);
     }
   });
+  app.get("/compliance/packs", async () => ({ packs: service.getCompliancePacks() }));
+  app.get("/compliance/packs/:country", async (request, reply) => {
+    try {
+      const country = (request.params as { country: string }).country;
+      return service.getCompliancePack(country);
+    } catch (e) {
+      const r = handle(e);
+      return reply.code(r.status).send(r.body);
+    }
+  });
+  app.post("/channels/:id/compliance/evaluate", async (request, reply) => {
+    try {
+      const id = z.coerce.number().int().positive().parse((request.params as { id: string }).id);
+      const query = z.object({ country: z.string().optional() }).parse(request.query);
+      const body = z
+        .object({
+          kind: z.string().optional(),
+          duration_seconds: z.number().nonnegative().optional(),
+          has_captioning: z.boolean().optional(),
+          is_emergency: z.boolean().optional(),
+          priority: z.number().int().optional(),
+        })
+        .parse(request.body);
+      return await service.evaluateChannelCompliance(id, body, query.country);
+    } catch (e) {
+      const r = handle(e);
+      return reply.code(r.status).send(r.body);
+    }
+  });
   return app;
 }

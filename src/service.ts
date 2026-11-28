@@ -1,5 +1,12 @@
 import { Database } from "./db.js";
 import { assessChannelReliability, ReliabilityReport } from "./reliability.js";
+import {
+  evaluateCompliance,
+  loadCompliancePack,
+  listCompliancePacks,
+  ComplianceEvaluation,
+  CompliancePack,
+} from "./compliance.js";
 export class NotFoundError extends Error {}
 export class ValidationError extends Error {}
 export class ConflictError extends Error {}
@@ -76,5 +83,26 @@ export class BroadcastService {
       [channelId]
     );
     return assessChannelReliability(channelId, live.length, activities, sloTarget);
+  }
+  getCompliancePacks(): string[] {
+    return listCompliancePacks();
+  }
+  getCompliancePack(country?: string): CompliancePack {
+    return loadCompliancePack(country);
+  }
+  async evaluateChannelCompliance(
+    channelId: number,
+    item: {
+      kind?: string;
+      duration_seconds?: number;
+      has_captioning?: boolean;
+      is_emergency?: boolean;
+      priority?: number;
+    },
+    country?: string
+  ): Promise<ComplianceEvaluation> {
+    const channel = await this.db.query<{ id: number }>("SELECT id FROM channels WHERE id=$1", [channelId]);
+    if (!channel.length) throw new NotFoundError("channel not found");
+    return evaluateCompliance(item, country);
   }
 }

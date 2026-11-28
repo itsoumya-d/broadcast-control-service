@@ -1,0 +1,180 @@
+import { readFileSync } from "node:fs";
+import { newDb } from "pg-mem";
+import { beforeEach, describe, expect, it } from "vitest";
+import { buildApp } from "../src/app.js";
+import {
+  evaluateCompliance,
+  loadCompliancePack,
+  listCompliancePacks,
+  ComplianceValidationError,
+} from "../src/compliance.js";
+import { Database } from "../src/db.js";
+
+const schema = readFileSync(new URL("../src/schema.sql", import.meta.url), "utf8");
+function testDatabase(): Database {
+  const mem = newDb();
+  mem.public.none(schema);
+  const adapter = mem.adapters.createPg();
+  const pool = new adapter.Pool();
+  return {
+    async query(sql, params = []) {
+      return (await pool.query(sql, params)).rows;
+    },
+    async close() {
+      await pool.end();
+    },
+  };
+}
+
+describe("Jurisdiction Compliance Packs (CRTC Canada & FCC US)", () => {
+  let app: ReturnType<typeof buildApp>;
+  let db: Database;
+  const headers = { "x-api-key": "test-key" };
+
+  beforeEach(() => {
+    db = testDatabase();
+    app = buildApp(db, "test-key");
+  });
+
+  async function createChannelFixture() {
+    const res = await app.inject({
+      method: "POST",
+      url: "/channels",
+      headers,
+      payload: { code: "CA-NEWS", name: "Canada National News" },
+    });
+    return res.json().id as number;
+  }
+
+  it("test_load_compliance_pack_default_us: loads baseline US FCC regulatory rules", () => {
+    const pack = loadCompliancePack();
+    expect(pack.country).toBe("us");
+    expect(pack.name).toContain("United States");
+    expect(pack.rules.length).toBeGreaterThanOrEqual(3);
+    const ruleIds = pack.rules.map((r) => r.id);
+    expect(ruleIds).toContain("US-FCC-PART11-EAS");
+    expect(ruleIds).toContain("US-FCC-PART79-CAPTION");
+    expect(ruleIds).toContain("US-FCC-COMMERCIAL-LIMITS");
+  });
+
+  it("test_load_compliance_pack_canada: loads verified CRTC and Justice Canada rules", () => {
+    const pack = loadCompliancePack("ca");
+    expect(pack.country).toBe("ca");
+    expect(pack.name).toContain("Canada (CRTC)");
+    expect(pack.rules.length).toBeGreaterThanOrEqual(3);
+
+    const alertRule = pack.rules.find((r) => r.id === "CA-CRTC-2014-444-ALERT");
+    expect(alertRule).toBeDefined();
+    expect(alertRule?.source_url).toBe("https://crtc.gc.ca/eng/archive/2014/2014-444.htm");
+    expect(alertRule?.values.immediate_preemption).toBe(true);
+
+    const captionRule = pack.rules.find((r) => r.id === "CA-CRTC-2012-362-CAPTION");
+    expect(captionRule).toBeDefined();
+    expect(captionRule?.source_url).toBe("https://crtc.gc.ca/eng/archive/2012/2012-362.htm");
+    expect(captionRule?.values.live_latency_max_seconds).toBe(5);
+
+    const commRule = pack.rules.find((r) => r.id === "CA-SOR-87-49-COMMERCIAL");
+    expect(commRule).toBeDefined();
+    expect(commRule?.source_url).toBe("https://laws-lois.justice.gc.ca/eng/regulations/SOR-87-49/");
+    expect(commRule?.values.max_commercial_break_seconds).toBe(120);
+  });
+
+  it("test_unknown_country_pack_throws: throws validation error for unsupported country", () => {
+    expect(() => loadCompliancePack("invalid_code")).toThrow(ComplianceValidationError);
+    expect(() => loadCompliancePack("xx")).toThrow(/Unknown country pack: xx/);
+  });
+
+  it("test_canada_emergency_alert_preemption: validates immediate priority per CRTC 2014-444", () => {
+    const result = evaluateCompliance(
+      {
+        kind: "ticker",
+        is_emergency: true,
+        priority: 10,
+      },
+      "ca"
+    );
+    expect(result.country).toBe("ca");
+    expect(result.compliant).toBe(true);
+    expect(result.violations).toHaveLength(0);
+    expect(result.evaluated_rules).toContain("CA-CRTC-2014-444-ALERT");
+  });
+
+  it("test_canada_commercial_limit_violation: flags commercial duration exceeding SOR/87-49 limit", () => {
+    const result = evaluateCompliance(
+      {
+        kind: "commercial",
+        duration_seconds: 180,
+      },
+      "ca"
+    );
+    expect(result.country).toBe("ca");
+    expect(result.compliant).toBe(false);
+    expect(result.violations.some((v) => v.includes("CA-SOR-87-49-COMMERCIAL"))).toBe(true);
+    expect(result.violations[0]).toContain("exceeds max allowable break limit (120s)");
+  });
+
+  it("test_canada_closed_captioning_requirement: flags non-commercial programming lacking captioning per CRTC 2012-362", () => {
+    const result = evaluateCompliance(
+      {
+        kind: "lower_third",
+        has_captioning: false,
+      },
+      "ca"
+    );
+    expect(result.country).toBe("ca");
+    expect(result.compliant).toBe(false);
+    expect(result.violations.some((v) => v.includes("CA-CRTC-2012-362-CAPTION"))).toBe(true);
+  });
+
+  it("test_api_get_compliance_packs_endpoint: lists available country packs", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/compliance/packs",
+      headers,
+    });
+    expect(res.statusCode).toBe(200);
+    const json = res.json();
+    expect(json.packs).toEqual(["us", "ca"]);
+  });
+
+  it("test_api_get_compliance_pack_canada_endpoint: returns Canadian CRTC rules", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/compliance/packs/ca",
+      headers,
+    });
+    expect(res.statusCode).toBe(200);
+    const json = res.json();
+    expect(json.country).toBe("ca");
+    expect(json.rules.length).toBe(3);
+  });
+
+  it("test_api_get_compliance_pack_unknown_422: returns 422 for unsupported country code", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/compliance/packs/unknown_pack",
+      headers,
+    });
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error).toContain("Unknown country pack");
+  });
+
+  it("test_api_channel_compliance_evaluate_endpoint: evaluates rundown item against Canadian pack", async () => {
+    const channelId = await createChannelFixture();
+    const res = await app.inject({
+      method: "POST",
+      url: `/channels/${channelId}/compliance/evaluate?country=ca`,
+      headers,
+      payload: {
+        kind: "commercial",
+        duration_seconds: 60,
+        has_captioning: true,
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.compliant).toBe(true);
+    expect(body.country).toBe("ca");
+    expect(body.violations).toHaveLength(0);
+  });
+});
