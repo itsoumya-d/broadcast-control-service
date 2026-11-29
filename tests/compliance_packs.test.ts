@@ -210,7 +210,7 @@ describe("Jurisdiction Compliance Packs (CRTC Canada & FCC US)", () => {
     });
     expect(res.statusCode).toBe(200);
     const json = res.json();
-    expect(json.packs).toEqual(["us", "ca", "ie"]);
+    expect(json.packs).toEqual(["us", "ca", "ie", "nz"]);
   });
 
   it("test_api_get_compliance_pack_canada_endpoint: returns Canadian CRTC rules", async () => {
@@ -251,6 +251,101 @@ describe("Jurisdiction Compliance Packs (CRTC Canada & FCC US)", () => {
     const body = res.json();
     expect(body.compliant).toBe(true);
     expect(body.country).toBe("ca");
+    expect(body.violations).toHaveLength(0);
+  });
+
+  it("test_load_compliance_pack_new_zealand: loads verified NEMA, BSA, and ASA New Zealand rules", () => {
+    const pack = loadCompliancePack("nz");
+    expect(pack.country).toBe("nz");
+    expect(pack.name).toContain("New Zealand (NEMA / BSA / ASA)");
+    expect(pack.rules.length).toBeGreaterThanOrEqual(3);
+
+    const alertRule = pack.rules.find((r) => r.id === "NZ-NEMA-EMERGENCY-ACT83");
+    expect(alertRule).toBeDefined();
+    expect(alertRule?.source_url).toBe("https://www.civildefence.govt.nz/");
+    expect(alertRule?.values.immediate_preemption).toBe(true);
+
+    const captionRule = pack.rules.find((r) => r.id === "NZ-BSA-CAPTION-CODE");
+    expect(captionRule).toBeDefined();
+    expect(captionRule?.source_url).toBe("https://www.bsa.govt.nz/standards/free-to-air-television-code/");
+    expect(captionRule?.values.live_latency_max_seconds).toBe(4);
+
+    const commRule = pack.rules.find((r) => r.id === "NZ-ASA-COMMERCIAL-LIMITS");
+    expect(commRule).toBeDefined();
+    expect(commRule?.source_url).toBe("https://www.asa.co.nz/");
+    expect(commRule?.values.max_commercial_break_seconds).toBe(120);
+  });
+
+  it("test_nz_emergency_alert_preemption: validates immediate priority per NEMA Broadcasting Act 1989", () => {
+    const result = evaluateCompliance(
+      {
+        kind: "ticker",
+        is_emergency: true,
+        priority: 10,
+      },
+      "nz"
+    );
+    expect(result.country).toBe("nz");
+    expect(result.compliant).toBe(true);
+    expect(result.violations).toHaveLength(0);
+    expect(result.evaluated_rules).toContain("NZ-NEMA-EMERGENCY-ACT83");
+  });
+
+  it("test_nz_commercial_limit_violation: flags commercial duration exceeding ASA / Broadcasting Act limit", () => {
+    const result = evaluateCompliance(
+      {
+        kind: "commercial",
+        duration_seconds: 140,
+      },
+      "nz"
+    );
+    expect(result.country).toBe("nz");
+    expect(result.compliant).toBe(false);
+    expect(result.violations.some((v) => v.includes("NZ-ASA-COMMERCIAL-LIMITS"))).toBe(true);
+    expect(result.violations[0]).toContain("exceeds max allowable break limit (120s)");
+  });
+
+  it("test_nz_captioning_requirement: flags non-commercial programming lacking captioning per BSA Free-to-Air Code", () => {
+    const result = evaluateCompliance(
+      {
+        kind: "lower_third",
+        has_captioning: false,
+      },
+      "nz"
+    );
+    expect(result.country).toBe("nz");
+    expect(result.compliant).toBe(false);
+    expect(result.violations.some((v) => v.includes("NZ-BSA-CAPTION-CODE"))).toBe(true);
+  });
+
+  it("test_api_get_compliance_pack_nz_endpoint: returns New Zealand statutory rules", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/compliance/packs/nz",
+      headers,
+    });
+    expect(res.statusCode).toBe(200);
+    const json = res.json();
+    expect(json.country).toBe("nz");
+    expect(json.rules.length).toBe(3);
+  });
+
+  it("test_api_channel_compliance_evaluate_endpoint_nz: evaluates rundown item against New Zealand pack", async () => {
+    const channelId = await createChannelFixture();
+    const res = await app.inject({
+      method: "POST",
+      url: `/channels/${channelId}/compliance/evaluate?country=nz`,
+      headers,
+      payload: {
+        kind: "commercial",
+        duration_seconds: 90,
+        has_captioning: true,
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.compliant).toBe(true);
+    expect(body.country).toBe("nz");
     expect(body.violations).toHaveLength(0);
   });
 });

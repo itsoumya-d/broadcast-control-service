@@ -1,0 +1,45 @@
+{
+  "country": "nz",
+  "name": "New Zealand (NEMA / BSA / ASA)",
+  "rules": [
+    {
+      "id": "NZ-NEMA-EMERGENCY-ACT83",
+      "title": "National Emergency Management Agency Warning Preemption",
+      "decides": "Broadcasting Act 1989 Section 83 mandatory immediate broadcast of official emergency announcements and warnings",
+      "values": {
+        "immediate_preemption": true,
+        "visual_display_types": [
+          "full_screen",
+          "crawl_ticker"
+        ],
+        "audio_interrupt": true,
+        "min_display_seconds": 10
+      },
+      "source_url": "https://www.civildefence.govt.nz/",
+      "checked_on": "2026-11-29"
+    },
+    {
+      "id": "NZ-BSA-CAPTION-CODE",
+      "title": "Broadcasting Standards Authority Free-to-Air Captioning Standards",
+      "decides": "Accessibility requirements and closed captioning standards under the Free-to-Air Television Code of Broadcasting Practice",
+      "values": {
+        "caption_coverage_percent": 100,
+        "live_latency_max_seconds": 4,
+        "live_accuracy_target_percent": 98
+      },
+      "source_url": "https://www.bsa.govt.nz/standards/free-to-air-television-code/",
+      "checked_on": "2026-11-29"
+    },
+    {
+      "id": "NZ-ASA-COMMERCIAL-LIMITS",
+      "title": "Broadcasting Act Section 79A and Advertising Standards Authority Code",
+      "decides": "Commercial break limits and advertising duration limits on free-to-air television broadcasting",
+      "values": {
+        "max_commercial_minutes_per_hour": 14,
+        "max_commercial_break_seconds": 120
+      },
+      "source_url": "https://www.asa.co.nz/",
+      "checked_on": "2026-11-29"
+    }
+  ]
+}

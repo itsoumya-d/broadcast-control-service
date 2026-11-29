@@ -73,6 +73,7 @@ Broadcast control rundown items can be validated against regulatory broadcast st
 | United States | `us` | FCC | 47 CFR Part 11 (EAS), Part 79 (Captioning), Commercial Limits | 2026-11-28 |
 | Canada | `ca` | CRTC / Justice Canada | CRTC 2014-444 (Alert Ready), CRTC 2012-362 (Captioning), SOR/87-49 (Commercial Limits) | 2026-11-28 |
 | Ireland | `ie` | Coimisiún na Meán | National Emergency Protocol, Access Rules (Captioning), General Commercial Communications Code | 2026-11-28 |
+| New Zealand | `nz` | NEMA / BSA / ASA | Broadcasting Act 1989 s 83 (Emergency Alert), BSA Free-to-Air Code (Captioning), ASA Commercial Limits | 2026-11-29 |
 
 > **Legal Disclaimer**: Not legal or tax advice - check the official source.
 

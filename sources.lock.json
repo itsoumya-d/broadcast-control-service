@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28",
+  "updated_at": "2026-11-29",
   "sources": {
     "https://crtc.gc.ca/eng/archive/2014/2014-444.htm": {
       "country": "ca",
@@ -54,6 +54,24 @@
       "authority": "Coimisiún na Meán (Ireland)",
       "regulation": "General Commercial Communications Code (GCCC) Advertising Rules",
       "checked_on": "2026-11-28"
+    },
+    "https://www.civildefence.govt.nz/": {
+      "country": "nz",
+      "authority": "National Emergency Management Agency (NEMA / Civil Defence)",
+      "regulation": "Broadcasting Act 1989 Section 83 Emergency Announcements Protocol",
+      "checked_on": "2026-11-29"
+    },
+    "https://www.bsa.govt.nz/standards/free-to-air-television-code/": {
+      "country": "nz",
+      "authority": "Broadcasting Standards Authority (BSA)",
+      "regulation": "Free-to-Air Television Code of Broadcasting Practice (Closed Captioning Standards)",
+      "checked_on": "2026-11-29"
+    },
+    "https://www.asa.co.nz/": {
+      "country": "nz",
+      "authority": "Advertising Standards Authority (ASA)",
+      "regulation": "Advertising Standards Code and Broadcasting Act 1989 Section 79A Commercial Break Limits",
+      "checked_on": "2026-11-29"
     }
   }
 }
