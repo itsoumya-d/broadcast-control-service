@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "sources": {
     "https://crtc.gc.ca/eng/archive/2014/2014-444.htm": {
       "country": "ca",
@@ -72,6 +72,24 @@
       "authority": "Advertising Standards Authority (ASA)",
       "regulation": "Advertising Standards Code and Broadcasting Act 1989 Section 79A Commercial Break Limits",
       "checked_on": "2026-11-29"
+    },
+    "https://wetten.overheid.nl/BWBR0025028/": {
+      "country": "nl",
+      "authority": "Ministerie van Onderwijs, Cultuur en Wetenschap / Overheid.nl",
+      "regulation": "Mediawet 2008 Artikel 2.144 Uitzending van rampen en noodsituaties",
+      "checked_on": "2026-11-30"
+    },
+    "https://www.cvdm.nl/regelgeving/beleidsregels/": {
+      "country": "nl",
+      "authority": "Commissariaat voor de Media (CvdM)",
+      "regulation": "Mediawet 2008 Artikel 2.158 Beleidsregels toegankelijkheid en ondertiteling",
+      "checked_on": "2026-11-30"
+    },
+    "https://www.cvdm.nl/themas/reclame-en-sponsoring/": {
+      "country": "nl",
+      "authority": "Commissariaat voor de Media (CvdM)",
+      "regulation": "Mediawet 2008 Artikel 2.94 en 3.7 Voorschriften voor reclame en commerciële communicatie",
+      "checked_on": "2026-11-30"
     }
   }
 }

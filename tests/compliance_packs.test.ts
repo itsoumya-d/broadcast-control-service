@@ -210,7 +210,7 @@ describe("Jurisdiction Compliance Packs (CRTC Canada & FCC US)", () => {
     });
     expect(res.statusCode).toBe(200);
     const json = res.json();
-    expect(json.packs).toEqual(["us", "ca", "ie", "nz"]);
+    expect(json.packs).toEqual(["us", "ca", "ie", "nz", "nl"]);
   });
 
   it("test_api_get_compliance_pack_canada_endpoint: returns Canadian CRTC rules", async () => {
@@ -346,6 +346,101 @@ describe("Jurisdiction Compliance Packs (CRTC Canada & FCC US)", () => {
     const body = res.json();
     expect(body.compliant).toBe(true);
     expect(body.country).toBe("nz");
+    expect(body.violations).toHaveLength(0);
+  });
+
+  it("test_load_compliance_pack_netherlands: loads verified Commissariaat voor de Media rules", () => {
+    const pack = loadCompliancePack("nl");
+    expect(pack.country).toBe("nl");
+    expect(pack.name).toContain("Netherlands (Commissariaat voor de Media)");
+    expect(pack.rules.length).toBeGreaterThanOrEqual(3);
+
+    const alertRule = pack.rules.find((r) => r.id === "NL-CVDM-ALERT");
+    expect(alertRule).toBeDefined();
+    expect(alertRule?.source_url).toBe("https://wetten.overheid.nl/BWBR0025028/");
+    expect(alertRule?.values.immediate_preemption).toBe(true);
+
+    const captionRule = pack.rules.find((r) => r.id === "NL-CVDM-CAPTION");
+    expect(captionRule).toBeDefined();
+    expect(captionRule?.source_url).toBe("https://www.cvdm.nl/regelgeving/beleidsregels/");
+    expect(captionRule?.values.live_latency_max_seconds).toBe(4);
+
+    const commRule = pack.rules.find((r) => r.id === "NL-CVDM-COMMERCIAL");
+    expect(commRule).toBeDefined();
+    expect(commRule?.source_url).toBe("https://www.cvdm.nl/themas/reclame-en-sponsoring/");
+    expect(commRule?.values.max_commercial_break_seconds).toBe(120);
+  });
+
+  it("test_netherlands_emergency_alert_preemption: validates immediate priority per Mediawet 2008 Artikel 2.144", () => {
+    const result = evaluateCompliance(
+      {
+        kind: "ticker",
+        is_emergency: true,
+        priority: 10,
+      },
+      "nl"
+    );
+    expect(result.country).toBe("nl");
+    expect(result.compliant).toBe(true);
+    expect(result.violations).toHaveLength(0);
+    expect(result.evaluated_rules).toContain("NL-CVDM-ALERT");
+  });
+
+  it("test_netherlands_commercial_limit_violation: flags commercial duration exceeding CvdM / Mediawet 2008 limit", () => {
+    const result = evaluateCompliance(
+      {
+        kind: "commercial",
+        duration_seconds: 150,
+      },
+      "nl"
+    );
+    expect(result.country).toBe("nl");
+    expect(result.compliant).toBe(false);
+    expect(result.violations.some((v) => v.includes("NL-CVDM-COMMERCIAL"))).toBe(true);
+    expect(result.violations[0]).toContain("exceeds max allowable break limit (120s)");
+  });
+
+  it("test_netherlands_captioning_requirement: flags non-commercial programming lacking captioning per Mediawet 2008 Artikel 2.158", () => {
+    const result = evaluateCompliance(
+      {
+        kind: "lower_third",
+        has_captioning: false,
+      },
+      "nl"
+    );
+    expect(result.country).toBe("nl");
+    expect(result.compliant).toBe(false);
+    expect(result.violations.some((v) => v.includes("NL-CVDM-CAPTION"))).toBe(true);
+  });
+
+  it("test_api_get_compliance_pack_netherlands_endpoint: returns Netherlands statutory rules", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/compliance/packs/nl",
+      headers,
+    });
+    expect(res.statusCode).toBe(200);
+    const json = res.json();
+    expect(json.country).toBe("nl");
+    expect(json.rules.length).toBe(3);
+  });
+
+  it("test_api_channel_compliance_evaluate_endpoint_netherlands: evaluates rundown item against Netherlands pack", async () => {
+    const channelId = await createChannelFixture();
+    const res = await app.inject({
+      method: "POST",
+      url: `/channels/${channelId}/compliance/evaluate?country=nl`,
+      headers,
+      payload: {
+        kind: "commercial",
+        duration_seconds: 90,
+        has_captioning: true,
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.compliant).toBe(true);
+    expect(body.country).toBe("nl");
     expect(body.violations).toHaveLength(0);
   });
 });

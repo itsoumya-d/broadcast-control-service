@@ -74,6 +74,7 @@ Broadcast control rundown items can be validated against regulatory broadcast st
 | Canada | `ca` | CRTC / Justice Canada | CRTC 2014-444 (Alert Ready), CRTC 2012-362 (Captioning), SOR/87-49 (Commercial Limits) | 2026-11-28 |
 | Ireland | `ie` | Coimisiún na Meán | National Emergency Protocol, Access Rules (Captioning), General Commercial Communications Code | 2026-11-28 |
 | New Zealand | `nz` | NEMA / BSA / ASA | Broadcasting Act 1989 s 83 (Emergency Alert), BSA Free-to-Air Code (Captioning), ASA Commercial Limits | 2026-11-29 |
+| Netherlands | `nl` | Commissariaat voor de Media | Mediawet 2008 Art 2.144 (NL-Alert), Art 2.158 (Ondertiteling), Art 2.94 / 3.7 (Reclame) | 2026-11-30 |
 
 > **Legal Disclaimer**: Not legal or tax advice - check the official source.
 

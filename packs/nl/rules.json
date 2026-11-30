@@ -1,0 +1,45 @@
+{
+  "country": "nl",
+  "name": "Netherlands (Commissariaat voor de Media)",
+  "rules": [
+    {
+      "id": "NL-CVDM-ALERT",
+      "title": "Mediawet 2008 Artikel 2.144 - Uitzending van rampen en noodsituaties",
+      "decides": "Mandatory immediate priority and preemption for national safety alerts (NL-Alert) and disaster notifications taking precedence over scheduled rundown programming",
+      "values": {
+        "immediate_preemption": true,
+        "visual_display_types": [
+          "full_screen",
+          "crawl_ticker"
+        ],
+        "audio_interrupt": true,
+        "min_display_seconds": 10
+      },
+      "source_url": "https://wetten.overheid.nl/BWBR0025028/",
+      "checked_on": "2026-11-30"
+    },
+    {
+      "id": "NL-CVDM-CAPTION",
+      "title": "Mediawet 2008 Artikel 2.158 - Toegankelijkheid en ondertiteling van mediadiensten",
+      "decides": "Mandatory subtitling and closed captioning quotas for public and commercial media service providers ensuring universal access for persons with hearing impairments",
+      "values": {
+        "caption_coverage_percent": 95,
+        "live_latency_max_seconds": 4,
+        "live_accuracy_target_percent": 98
+      },
+      "source_url": "https://www.cvdm.nl/regelgeving/beleidsregels/",
+      "checked_on": "2026-11-30"
+    },
+    {
+      "id": "NL-CVDM-COMMERCIAL",
+      "title": "Mediawet 2008 Artikel 2.94 / 3.7 - Reclameminuten en commerciële communicatie",
+      "decides": "Maximum commercial advertising break duration and clock-hour allocation caps under Mediawet 2008 and CvdM regulatory policy",
+      "values": {
+        "max_commercial_minutes_per_hour": 12,
+        "max_commercial_break_seconds": 120
+      },
+      "source_url": "https://www.cvdm.nl/themas/reclame-en-sponsoring/",
+      "checked_on": "2026-11-30"
+    }
+  ]
+}
