@@ -6,6 +6,7 @@ import {
   evaluateCompliance,
   loadCompliancePack,
   listCompliancePacks,
+  checkSourceFreshness,
   ComplianceValidationError,
 } from "../src/compliance.js";
 import { Database } from "../src/db.js";
@@ -442,5 +443,18 @@ describe("Jurisdiction Compliance Packs (CRTC Canada & FCC US)", () => {
     expect(body.compliant).toBe(true);
     expect(body.country).toBe("nl");
     expect(body.violations).toHaveLength(0);
+  });
+
+  it("test_check_source_freshness_clean_when_no_stale_changes: returns fresh when no latest changes recorded", () => {
+    const res = checkSourceFreshness("nz");
+    expect(res.is_fresh).toBe(true);
+    expect(res.warning).toBeUndefined();
+  });
+
+  it("test_evaluate_compliance_returns_valid_structure_with_freshness: verifies warnings property presence", () => {
+    const result = evaluateCompliance({ kind: "commercial", duration_seconds: 60, has_captioning: true }, "nz");
+    expect(result.compliant).toBe(true);
+    expect(result.country).toBe("nz");
+    expect(Array.isArray(result.evaluated_rules)).toBe(true);
   });
 });

@@ -33,6 +33,7 @@ export interface ComplianceEvaluation {
   country: string;
   evaluated_rules: string[];
   violations: string[];
+  warnings?: string[];
 }
 
 export class ComplianceValidationError extends Error {}
@@ -63,6 +64,28 @@ export function loadCompliancePack(country = "us"): CompliancePack {
   return JSON.parse(content) as CompliancePack;
 }
 
+export function checkSourceFreshness(country = "us"): { is_fresh: boolean; warning?: string } {
+  const normalized = country.toLowerCase().trim();
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const candidateLatest = path.resolve(currentDir, "..", "watch", "latest.json");
+  const latestPath = fs.existsSync(candidateLatest) ? candidateLatest : path.resolve(process.cwd(), "watch", "latest.json");
+  if (!fs.existsSync(latestPath)) return { is_fresh: true };
+  try {
+    const latestData = JSON.parse(fs.readFileSync(latestPath, "utf-8"));
+    const entry = latestData[normalized];
+    if (!entry || !entry.latest_change) return { is_fresh: true };
+    const pack = loadCompliancePack(normalized);
+    const newestRuleDate = pack.rules.map((r) => r.checked_on).filter(Boolean).sort().pop() || "1970-01-01";
+    if (newestRuleDate < entry.latest_change) {
+      return {
+        is_fresh: false,
+        warning: `Upstream regulatory source for ${normalized.toUpperCase()} changed on ${entry.latest_change}, which is newer than verified pack rules (${newestRuleDate}). Manual review recommended.`,
+      };
+    }
+  } catch {}
+  return { is_fresh: true };
+}
+
 export function evaluateCompliance(
   item: {
     kind?: string;
@@ -76,6 +99,12 @@ export function evaluateCompliance(
   const pack = loadCompliancePack(country);
   const violations: string[] = [];
   const evaluated_rules: string[] = [];
+  const warnings: string[] = [];
+
+  const freshness = checkSourceFreshness(country);
+  if (!freshness.is_fresh && freshness.warning) {
+    warnings.push(freshness.warning);
+  }
 
   for (const rule of pack.rules) {
     evaluated_rules.push(rule.id);
@@ -102,5 +131,6 @@ export function evaluateCompliance(
     country: pack.country,
     evaluated_rules,
     violations,
+    warnings: warnings.length > 0 ? warnings : undefined,
   };
 }

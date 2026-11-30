@@ -150,6 +150,14 @@ npm test
 npm run build
 ```
 
+## How it stays current
+
+Official regulatory citations in `sources.lock.json` are verified automatically by a daily background watcher (`scripts/watch.py` triggered via `.github/workflows/watch.yml` at `00:00 UTC` and `workflow_dispatch`).
+
+- **Automated Text Extraction:** Strips presentation markup, extracts plain statutory rules, and computes SHA-256 content hashes.
+- **Diff Tracking:** When an upstream regulator publishes an amendment, the watcher captures the diff into `watch/<country>/<YYYY-MM-DD>.json` and refreshes `watch/latest.json`.
+- **Human Governance:** The workflow opens an automated issue for review without unilaterally mutating pack rules; runtime compliance evaluations cross-check `watch/latest.json` and flag stale pack warnings if rules lag behind upstream citations.
+
 ## Honest scope
 
 This is a real, tested control-state service, not a broadcast graphics engine.
