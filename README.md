@@ -97,6 +97,44 @@ curl -X POST -H "x-api-key: $API_KEY" -H "Content-Type: application/json" \
 - Canadian Content (CanCon) quota monitoring over multi-day broadcast schedules (requires full linear broadcast day historical accounting).
 - Real-time audio loudness / CALM Act (ATSC A/85) decibel compliance (requires real-time PCM audio meter telemetry).
 
+## Longitudinal Risk Stratification & Early Anomaly Detection
+
+Evaluates longitudinal vital observations and telemetry trends across observation windows to support early diagnosis, detect deteriorating clinical trajectories, and stratify chronic condition risks into actionable care tiers.
+
+### Assess Longitudinal Risk
+
+```bash
+curl -X POST -H "x-api-key: $API_KEY" -H "Content-Type: application/json" \
+  -d '{
+    "patient_id": "pt-104",
+    "observations": [
+      { "timestamp": "2026-01-01T00:00:00Z", "systolic_bp": 122, "hba1c_pct": 5.6 },
+      { "timestamp": "2026-02-15T00:00:00Z", "systolic_bp": 142, "hba1c_pct": 6.8 }
+    ]
+  }' \
+  "http://localhost:3000/analytics/longitudinal-risk"
+```
+
+Response:
+```json
+{
+  "patient_id": "pt-104",
+  "observation_count": 2,
+  "timeframe_days": 45,
+  "risk_score": 60,
+  "risk_tier": "high",
+  "primary_driver": "cardiovascular",
+  "trajectory_velocity": 0.44,
+  "early_anomalies": [],
+  "recommended_action": "accelerate_followup"
+}
+```
+
+### Operational Limits
+
+- Stratification evaluates structured numerical vitals and longitudinal deltas; it does not parse unstructured clinical free-text notes.
+- Recommended actions serve as decision-support heuristics and do not replace licensed physician diagnosis.
+
 ## Run locally
 
 ```bash

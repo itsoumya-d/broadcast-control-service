@@ -7,6 +7,18 @@ const graphicSchema = z.object({ code: z.string().min(1), name: z.string().min(1
 const rundownSchema = z.object({ channel_id: z.number().int().positive(), graphic_id: z.number().int().positive(), position: z.number().int().positive() });
 const actorSchema = z.object({ actor: z.string().min(1) });
 const payloadSchema = z.object({ payload: z.record(z.unknown()), actor: z.string().min(1) });
+const vitalObsSchema = z.object({
+  timestamp: z.string().min(1),
+  systolic_bp: z.number().optional(),
+  diastolic_bp: z.number().optional(),
+  fasting_glucose_mg_dl: z.number().optional(),
+  hba1c_pct: z.number().optional(),
+  egfr_ml_min: z.number().optional(),
+});
+const riskRequestSchema = z.object({
+  patient_id: z.union([z.string(), z.number()]).optional(),
+  observations: z.array(vitalObsSchema).min(1),
+});
 export function buildApp(db: Database, apiKey: string): FastifyInstance {
   const app = Fastify({ logger: false }); const service = new BroadcastService(db);
   app.addHook("preHandler", async (request, reply) => { if (request.url === "/health") return; if (request.headers["x-api-key"] !== apiKey) reply.code(401).send({ error: "missing or invalid API key" }); });
@@ -55,6 +67,15 @@ export function buildApp(db: Database, apiKey: string): FastifyInstance {
         })
         .parse(request.body);
       return await service.evaluateChannelCompliance(id, body, query.country);
+    } catch (e) {
+      const r = handle(e);
+      return reply.code(r.status).send(r.body);
+    }
+  });
+  app.post("/analytics/longitudinal-risk", async (request, reply) => {
+    try {
+      const b = riskRequestSchema.parse(request.body);
+      return reply.code(200).send(service.assessRisk(b.observations, b.patient_id));
     } catch (e) {
       const r = handle(e);
       return reply.code(r.status).send(r.body);

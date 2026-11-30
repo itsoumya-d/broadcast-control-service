@@ -7,6 +7,11 @@ import {
   ComplianceEvaluation,
   CompliancePack,
 } from "./compliance.js";
+import {
+  assessLongitudinalRisk,
+  LongitudinalRiskAssessment,
+  VitalObservation,
+} from "./longitudinal_risk.js";
 export class NotFoundError extends Error {}
 export class ValidationError extends Error {}
 export class ConflictError extends Error {}
@@ -104,5 +109,8 @@ export class BroadcastService {
     const channel = await this.db.query<{ id: number }>("SELECT id FROM channels WHERE id=$1", [channelId]);
     if (!channel.length) throw new NotFoundError("channel not found");
     return evaluateCompliance(item, country);
+  }
+  assessRisk(observations: VitalObservation[], patientId?: string | number): LongitudinalRiskAssessment {
+    return assessLongitudinalRisk(observations, patientId);
   }
 }
