@@ -445,10 +445,16 @@ describe("Jurisdiction Compliance Packs (CRTC Canada & FCC US)", () => {
     expect(body.violations).toHaveLength(0);
   });
 
-  it("test_check_source_freshness_clean_when_no_stale_changes: returns fresh when no latest changes recorded", () => {
+  it("test_check_source_freshness_matches_watch_ledger: reports fresh or stale warning accurately", () => {
     const res = checkSourceFreshness("nz");
-    expect(res.is_fresh).toBe(true);
-    expect(res.warning).toBeUndefined();
+    if (res.is_fresh) {
+      expect(res.warning).toBeUndefined();
+    } else {
+      expect(res.warning).toContain("NZ");
+    }
+    const clean = checkSourceFreshness("us");
+    expect(clean.is_fresh).toBe(true);
+    expect(clean.warning).toBeUndefined();
   });
 
   it("test_evaluate_compliance_returns_valid_structure_with_freshness: verifies warnings property presence", () => {

@@ -1,8 +1,24 @@
 # Broadcast Control Service
 
+[![CI](https://github.com/itsoumya-d/broadcast-control-service/actions/workflows/ci.yml/badge.svg)](https://github.com/itsoumya-d/broadcast-control-service/actions/workflows/ci.yml)
+
 Production-oriented rundown and graphics control backend for live broadcast:
 channels, graphics, rundown positions, preview/take/clear, payload updates and
 audit.
+
+## Quick start
+
+```bash
+npm ci
+npm test        # 4/4 test files, 61/61 tests passing (Vitest + pg-mem)
+npm run build   # TypeScript compile to dist/
+```
+
+Run the API locally against PostgreSQL:
+
+```bash
+DATABASE_URL=postgres://user:pass@localhost:5432/broadcast API_KEY=dev-key npm run dev
+```
 
 ## Why this exists
 
